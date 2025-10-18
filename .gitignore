@@ -1,0 +1,27 @@
+# Dados dos containers Docker
+proxy/data/
+proxy/config/
+
+# .NET
+LdapPocApp/bin/
+LdapPocApp/obj/
+LdapPocApp/*.user
+LdapPocApp/*.suo
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Rider
+.idea/
+*.sln.iml
+
+# VS Code
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db

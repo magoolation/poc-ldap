@@ -1,0 +1,44 @@
+dn: uid=jsilva,ou=users,dc=example,dc=com
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+uid: jsilva
+cn: João Silva
+sn: Silva
+givenName: João
+mail: joao.silva@example.com
+userPassword: senha123
+uidNumber: 10001
+gidNumber: 10001
+homeDirectory: /home/jsilva
+loginShell: /bin/bash
+
+dn: uid=mcarvalho,ou=users,dc=example,dc=com
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+uid: mcarvalho
+cn: Maria Carvalho
+sn: Carvalho
+givenName: Maria
+mail: maria.carvalho@example.com
+userPassword: senha456
+uidNumber: 10002
+gidNumber: 10002
+homeDirectory: /home/mcarvalho
+loginShell: /bin/bash
+
+dn: uid=psantos,ou=users,dc=example,dc=com
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+uid: psantos
+cn: Pedro Santos
+sn: Santos
+givenName: Pedro
+mail: pedro.santos@example.com
+userPassword: senha789
+uidNumber: 10003
+gidNumber: 10003
+homeDirectory: /home/psantos
+loginShell: /bin/bash
