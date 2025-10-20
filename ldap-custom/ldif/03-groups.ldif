@@ -1,0 +1,20 @@
+dn: cn=developers,ou=groups,dc=example,dc=com
+objectClass: groupOfNames
+cn: developers
+description: Grupo de Desenvolvedores
+member: uid=jsilva,ou=users,dc=example,dc=com
+member: uid=mcarvalho,ou=users,dc=example,dc=com
+
+dn: cn=admins,ou=groups,dc=example,dc=com
+objectClass: groupOfNames
+cn: admins
+description: Grupo de Administradores
+member: uid=psantos,ou=users,dc=example,dc=com
+
+dn: cn=users,ou=groups,dc=example,dc=com
+objectClass: groupOfNames
+cn: users
+description: Grupo de Todos os Usuários
+member: uid=jsilva,ou=users,dc=example,dc=com
+member: uid=mcarvalho,ou=users,dc=example,dc=com
+member: uid=psantos,ou=users,dc=example,dc=com

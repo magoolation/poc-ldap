@@ -1,4 +1,5 @@
 services:
+  # OpenLDAP - Servidor LDAP principal com base de dados real
   openldap:
     build:
       context: ./ldap-custom
@@ -11,12 +12,11 @@ services:
       LDAP_CONFIG_PASSWORD: "config123"
       LDAP_LOG_LEVEL: "256"
     volumes:
-
       - openldap-data:/var/lib/ldap
       - openldap-config:/etc/ldap/slapd.d
     ports:
-      - "389:389"
-      - "636:636"
+      - "389:389"   # LDAP
+      - "636:636"   # LDAPS (não configurado atualmente)
     networks:
       - ldap-network
     healthcheck:
@@ -26,6 +26,8 @@ services:
       retries: 10
       start_period: 10s
 
+  # ProxyLDAP - Servidor proxy que redireciona queries para o OpenLDAP
+  # Não possui base de dados própria, apenas repassa requisições
   ldap-proxy:
     build:
       context: ./proxy
@@ -33,17 +35,18 @@ services:
     container_name: ldap-proxy
     hostname: ldap-proxy
     environment:
+      # Estas variáveis são necessárias para inicialização da imagem base,
+      # mas a base de dados local é desabilitada pelo LDIF de configuração
       LDAP_ORGANISATION: "Proxy Corp"
       LDAP_DOMAIN: "proxy.example.com"
-      LDAP_ADMIN_PASSWORD: "proxy123"
       LDAP_CONFIG_PASSWORD: "proxyconfig123"
       LDAP_TLS: "false"
+      LDAP_LOG_LEVEL: "256"
     volumes:
-
-      - ldap-proxy-data:/var/lib/ldap
+      # Apenas volume de config é necessário (não há dados persistidos)
       - ldap-proxy-config:/etc/ldap/slapd.d
     ports:
-      - "1389:389"
+      - "1389:389"  # Porta do proxy LDAP
     networks:
       - ldap-network
     depends_on:
@@ -56,15 +59,16 @@ services:
       retries: 10
       start_period: 10s
 
+  # phpLDAPadmin - Interface web para gerenciamento do LDAP
   phpldapadmin:
     image: osixia/phpldapadmin:latest
     container_name: phpldapadmin
     hostname: phpldapadmin
     environment:
-      PHPLDAPADMIN_LDAP_HOSTS: "openldap"
+      PHPLDAPADMIN_LDAP_HOSTS: "openldap"  # Conecta diretamente ao OpenLDAP
       PHPLDAPADMIN_HTTPS: "false"
     ports:
-      - "8080:80"
+      - "8080:80"  # Interface web acessível em http://localhost:8080
     networks:
       - ldap-network
     depends_on:
@@ -72,10 +76,9 @@ services:
         condition: service_healthy
 
 volumes:
-  openldap-data:
-  openldap-config:
-  ldap-proxy-data:
-  ldap-proxy-config:
+  openldap-data:          # Dados do OpenLDAP (usuários, grupos, etc.)
+  openldap-config:        # Configuração do OpenLDAP
+  ldap-proxy-config:      # Configuração do ProxyLDAP (sem dados persistidos)
 
 networks:
   ldap-network:

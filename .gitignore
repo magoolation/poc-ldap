@@ -1,12 +1,18 @@
-# Dados dos containers Docker
+# Docker volumes e dados
 proxy/data/
 proxy/config/
+ldap-data/
+ldap-config/
 
 # .NET
 LdapPocApp/bin/
 LdapPocApp/obj/
 LdapPocApp/*.user
 LdapPocApp/*.suo
+*.dll
+*.exe
+*.pdb
+*.cache
 
 # Visual Studio
 .vs/
@@ -14,14 +20,38 @@ LdapPocApp/*.suo
 *.suo
 *.userosscache
 *.sln.docstates
+*.sln.ide
+*.sln.ide-*
 
 # Rider
 .idea/
 *.sln.iml
+*.iws
 
 # VS Code
 .vscode/
+*.code-workspace
 
 # OS
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
+*.bak
+*.tmp
+
+# Docker
+.dockerignore
+docker-compose.override.yml
+
+# Secrets (nunca commit senhas reais)
+*.env.local
+*.env.production
+secrets/
+credentials/
+
+# Claude Code
+.claude/

@@ -5,7 +5,7 @@ class LdapPocProgram
 {
     static void Main(string[] args)
     {
-        Console.WriteLine("=== POC LDAP com .NET 9 ===\n");
+        Console.WriteLine("=== POC LDAP com .NET 10 ===\n");
 
         // Configurações do OpenLDAP direto
         string ldapHost = "localhost";

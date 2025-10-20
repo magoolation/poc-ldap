@@ -1,6 +1,19 @@
-# POC OpenLDAP, ProxyLDAP e .NET 9
+# POC OpenLDAP, ProxyLDAP e .NET 10
 
-Prova de conceito demonstrando a integração entre OpenLDAP, ProxyLDAP e uma aplicação console .NET 9.
+Prova de conceito demonstrando a integração entre OpenLDAP, ProxyLDAP e uma aplicação console .NET 10.
+
+## 🎯 O Que Esta POC Demonstra
+
+Esta POC implementa um **servidor LDAP proxy** que **não armazena dados localmente**. O ProxyLDAP apenas **repassa requisições** para o servidor OpenLDAP principal, funcionando como um intermediário transparente.
+
+```
+Cliente .NET → ProxyLDAP (porta 1389) → OpenLDAP (porta 389) → Base de Dados MDB
+                     ↓                           ↓
+               SEM DADOS                    COM DADOS
+               (apenas repassa)             (armazena tudo)
+```
+
+**📖 Leia também:** [ARCHITECTURE.md](ARCHITECTURE.md) para uma explicação técnica detalhada da arquitetura com diagramas completos.
 
 ## Estrutura do Projeto
 
@@ -18,33 +31,39 @@ poc-ldap/
 │   ├── Dockerfile
 │   └── ldif/
 │       └── 01-proxy-combined.ldif
-└── LdapPocApp/                 # Aplicação console .NET 9
-    ├── LdapPocApp.csproj
-    └── Program.cs
+├── LdapPocApp/                 # Aplicação console .NET 10
+│   ├── LdapPocApp.csproj
+│   └── Program.cs
+└── ARCHITECTURE.md             # Documentação técnica detalhada
 ```
 
 ## Componentes
 
 ### 1. OpenLDAP
-- Porta: 389
-- Domínio: dc=example,dc=com
-- Admin DN: cn=admin,dc=example,dc=com
-- Admin Password: admin123
+- **Porta:** 389
+- **Domínio:** dc=example,dc=com
+- **Admin DN:** cn=admin,dc=example,dc=com
+- **Admin Password:** admin123
+- **Base de Dados:** MDB (armazena usuários e grupos)
 
 ### 2. Proxy LDAP
-- Porta: 1389
-- Redireciona para o OpenLDAP principal
-- Admin Password: proxy123
+- **Porta:** 1389
+- **Função:** Redireciona **todas** as requisições para o OpenLDAP principal
+- **Importante:** NÃO possui base de dados própria (MDB desabilitado)
+- **Backend:** Módulo back_ldap configurado para apontar a `ldap://openldap:389`
+- **Modo:** `olcDbRebindAsUser: TRUE` (repassa credenciais do cliente)
 
 ### 3. phpLDAPadmin (Interface Web)
-- Porta: 8080
-- Acesso: http://localhost:8080
+- **Porta:** 8080
+- **Acesso:** http://localhost:8080
+- **Conecta a:** OpenLDAP direto (porta 389)
 
-### 4. Aplicação .NET 9
-- Testa conexão direta com OpenLDAP
-- Testa conexão via Proxy LDAP
-- Autentica usuários
+### 4. Aplicação .NET 10
+- Testa conexão direta com OpenLDAP (porta 389)
+- Testa conexão via Proxy LDAP (porta 1389)
+- Autentica usuários com credenciais específicas
 - Lista usuários e grupos
+- **Valida que ambos os caminhos retornam os mesmos resultados**
 
 ## Usuários de Teste
 
@@ -114,7 +133,7 @@ A aplicação irá:
 ## Exemplo de Saída Esperada
 
 ```
-=== POC LDAP com .NET 9 ===
+=== POC LDAP com .NET 10 ===
 
 --- Teste 1: Conexão Direta com OpenLDAP ---
 Conectando a OpenLDAP Direto (localhost:389)...
@@ -159,13 +178,13 @@ Buscando grupos em ou=groups,dc=example,dc=com...
 Se você tiver o ldap-utils instalado, pode testar também via linha de comando:
 
 ```bash
-# Listar todos os usuários
+# Listar todos os usuários (OpenLDAP direto)
 ldapsearch -x -H ldap://localhost:389 -D "cn=admin,dc=example,dc=com" -w admin123 -b "ou=users,dc=example,dc=com"
 
-# Listar todos os grupos
+# Listar todos os grupos (OpenLDAP direto)
 ldapsearch -x -H ldap://localhost:389 -D "cn=admin,dc=example,dc=com" -w admin123 -b "ou=groups,dc=example,dc=com"
 
-# Testar conexão via Proxy
+# Testar conexão via Proxy (deve retornar os mesmos resultados!)
 ldapsearch -x -H ldap://localhost:1389 -D "cn=admin,dc=example,dc=com" -w admin123 -b "ou=users,dc=example,dc=com"
 ```
 
@@ -211,6 +230,14 @@ docker-compose ps
 ### Usuários não aparecem
 Os arquivos LDIF podem demorar alguns segundos para serem processados. Aguarde 10-15 segundos após o `docker-compose up` e tente novamente.
 
+### Proxy não redireciona queries
+Verifique a configuração do backend LDAP:
+```bash
+docker exec ldap-proxy ldapsearch -Y EXTERNAL -H ldapi:/// -b "cn=config" "(olcDatabase=*)" dn olcSuffix olcDbURI
+```
+
+Deve mostrar `olcDatabase={2}ldap,cn=config` com `olcDbURI: ldap://openldap:389`.
+
 ## Customizações
 
 ### Adicionar Novos Usuários
@@ -226,16 +253,27 @@ docker-compose up -d
 
 Edite o arquivo `docker-compose.yml` nas seções `environment` dos serviços.
 
+## Arquitetura
+
+Para entender em detalhes como o ProxyLDAP funciona, consulte [ARCHITECTURE.md](ARCHITECTURE.md), que inclui:
+- Diagrama completo da arquitetura
+- Explicação técnica do módulo back_ldap
+- Fluxo detalhado de requisições
+- Casos de uso para proxy LDAP
+- Troubleshooting avançado
+
 ## Tecnologias Utilizadas
 
 - Docker & Docker Compose
 - OpenLDAP (osixia/openldap:1.5.0)
+- OpenLDAP back_ldap module (proxy backend)
 - phpLDAPadmin
-- .NET 9
-- Novell.Directory.Ldap.NETStandard 4.0.0
+- .NET 10
+- Novell.Directory.Ldap.NETStandard 3.6.0
 
 ## Referências
 
 - [OpenLDAP Documentation](https://www.openldap.org/doc/)
+- [OpenLDAP back-ldap Manual](https://www.openldap.org/software/man.cgi?query=slapd-ldap)
 - [Novell LDAP Library](https://github.com/dsbenghe/Novell.Directory.Ldap.NETStandard)
 - [LDIF Format](https://en.wikipedia.org/wiki/LDAP_Data_Interchange_Format)
